@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title th:text="${row.symbol} + ' - Finviz India'">Stock</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<header>
+  <h1>Finviz India</h1>
+  <nav><a th:href="@{/}">Screener</a><a th:href="@{/heatmap}">Heatmap</a></nav>
+</header>
+<main>
+  <h2><span th:text="${row.symbol}"></span> · <span th:text="${row.name}"></span>
+    <span class="badge" th:text="${row.exchange} + ' · ' + ${row.yahooSymbol}"></span>
+    <span class="badge demo" th:if="${row.demo()}">demo data</span></h2>
+  <dl class="detail">
+    <div><dt>Price (INR)</dt><dd th:text="${row.price != null ? #numbers.formatDecimal(row.price,1,2) : '-'}"></dd></div>
+    <div><dt>% Change</dt><dd th:class="${row.heatClass()}"
+         th:text="${row.changePercent != null ? #numbers.formatDecimal(row.changePercent,1,2) + '%' : '-'}"></dd></div>
+    <div><dt>Day range</dt><dd th:text="${row.dayLow != null ? #numbers.formatDecimal(row.dayLow,1,2) + ' - ' + #numbers.formatDecimal(row.dayHigh,1,2) : '-'}"></dd></div>
+    <div><dt>Volume</dt><dd th:text="${row.volume != null ? #numbers.formatInteger(row.volume,1,'COMMA') : '-'}"></dd></div>
+    <div><dt>52-week range</dt><dd th:text="${row.week52Low != null ? #numbers.formatDecimal(row.week52Low,1,2) + ' - ' + #numbers.formatDecimal(row.week52High,1,2) : '-'}"></dd></div>
+    <div><dt>Sector</dt><dd th:text="${row.sector}"></dd></div>
+  </dl>
+
+  <h3>Snapshot history</h3>
+  <table>
+    <thead><tr><th class="left">Fetched at</th><th>Price</th><th>% Change</th><th>Volume</th><th class="left">Source</th></tr></thead>
+    <tbody>
+      <tr th:each="h : ${history}">
+        <td class="left" th:text="${h.fetchedAt}"></td>
+        <td th:text="${h.price != null ? #numbers.formatDecimal(h.price,1,2) : '-'}"></td>
+        <td th:text="${h.changePercent != null ? #numbers.formatDecimal(h.changePercent,1,2) + '%' : '-'}"></td>
+        <td th:text="${h.volume != null ? #numbers.formatInteger(h.volume,1,'COMMA') : '-'}"></td>
+        <td class="left" th:text="${h.source}"></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="disclaimer">Delayed data, unofficial Yahoo endpoint. Not investment advice.</p>
+</main>
+</body>
+</html>
