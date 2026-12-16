@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Finviz India - NSE/BSE Screener</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<header>
+  <h1>Finviz India</h1>
+  <nav><a th:href="@{/}">Screener</a><a th:href="@{/heatmap}">Heatmap</a></nav>
+  <form th:action="@{/refresh}" method="post"><button type="submit">Refresh Yahoo delayed quotes</button></form>
+</header>
+<main>
+  <p class="notice" th:if="${notice}" th:text="${notice}"></p>
+  <p class="error" th:if="${error}" th:text="${error}"></p>
+  <p class="disclaimer">Delayed quotes via Yahoo Finance (.NS = NSE, .BO = BSE), unofficial endpoint.
+     Rows marked <span class="badge demo">demo</span> are offline placeholder data, not real prices.
+     Not investment advice.</p>
+
+  <form class="filters" method="get" th:action="@{/}">
+    <label>Search <input name="q" th:value="${filters.query}" placeholder="RELIANCE, Infosys"></label>
+    <label>Sector
+      <select name="sector"><option value="">All</option>
+        <option th:each="s : ${sectors}" th:value="${s}" th:text="${s}"
+                th:selected="${s == filters.sector}"></option></select></label>
+    <label>Exchange
+      <select name="exchange"><option value="">All</option>
+        <option value="NSE" th:selected="${filters.exchange == 'NSE'}">NSE</option>
+        <option value="BSE" th:selected="${filters.exchange == 'BSE'}">BSE</option></select></label>
+    <label>Min price <input name="minPrice" type="number" step="any" th:value="${filters.minPrice}"></label>
+    <label>Max price <input name="maxPrice" type="number" step="any" th:value="${filters.maxPrice}"></label>
+    <label>Min % change <input name="minChange" type="number" step="any" th:value="${filters.minChangePercent}"></label>
+    <label>Max % change <input name="maxChange" type="number" step="any" th:value="${filters.maxChangePercent}"></label>
+    <label>Min volume <input name="minVolume" type="number" th:value="${filters.minVolume}"></label>
+    <label>Direction
+      <select name="direction">
+        <option value="ALL" th:selected="${filters.direction.name() == 'ALL'}">All</option>
+        <option value="GAINERS" th:selected="${filters.direction.name() == 'GAINERS'}">Gainers</option>
+        <option value="LOSERS" th:selected="${filters.direction.name() == 'LOSERS'}">Losers</option></select></label>
+    <label>Sort by
+      <select name="sort">
+        <option value="CHANGE_PERCENT" th:selected="${filters.sort.name() == 'CHANGE_PERCENT'}">% change</option>
+        <option value="PRICE" th:selected="${filters.sort.name() == 'PRICE'}">Price</option>
+        <option value="VOLUME" th:selected="${filters.sort.name() == 'VOLUME'}">Volume</option>
+        <option value="SYMBOL" th:selected="${filters.sort.name() == 'SYMBOL'}">Symbol</option></select></label>
+    <label>Ascending <input name="ascending" type="checkbox" value="true" th:checked="${filters.ascending}"></label>
+    <button type="submit">Screen</button>
+  </form>
+
+  <p><span th:text="${rows.size()}">0</span> stocks</p>
+  <table>
+    <thead><tr>
+      <th class="left">Symbol</th><th class="left">Name</th><th class="left">Sector</th>
+      <th>Exchange</th><th>Price (INR)</th><th>Change</th><th>% Change</th>
+      <th>Day range</th><th>Volume</th><th>52w range</th><th>Source</th>
+    </tr></thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td class="left"><a th:href="@{/stock/{s}(s=${r.symbol})}" th:text="${r.symbol}"></a></td>
+        <td class="left" th:text="${r.name}"></td>
+        <td class="left" th:text="${r.sector}"></td>
+        <td th:text="${r.exchange}"></td>
+        <td th:text="${r.price != null ? #numbers.formatDecimal(r.price,1,2) : '-'}"></td>
+        <td th:class="${r.heatClass()}"
+            th:text="${r.changeAmount != null ? #numbers.formatDecimal(r.changeAmount,1,2) : '-'}"></td>
+        <td th:class="${r.heatClass()}"
+            th:text="${r.changePercent != null ? #numbers.formatDecimal(r.changePercent,1,2) + '%' : '-'}"></td>
+        <td th:text="${r.dayLow != null ? #numbers.formatDecimal(r.dayLow,1,2) + ' - ' + #numbers.formatDecimal(r.dayHigh,1,2) : '-'}"></td>
+        <td th:text="${r.volume != null ? #numbers.formatInteger(r.volume,1,'COMMA') : '-'}"></td>
+        <td th:text="${r.week52Low != null ? #numbers.formatDecimal(r.week52Low,1,2) + ' - ' + #numbers.formatDecimal(r.week52High,1,2) : '-'}"></td>
+        <td><span class="badge" th:classappend="${r.demo()} ? 'demo'"
+                  th:text="${r.demo()} ? 'demo' : 'yahoo delayed'"></span></td>
+      </tr>
+      <tr th:if="${rows.isEmpty()}"><td class="left" colspan="11">No stocks match these filters.</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
