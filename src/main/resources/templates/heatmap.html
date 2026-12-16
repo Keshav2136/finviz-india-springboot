@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Finviz India - Heatmap</title>
+<link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<header>
+  <h1>Finviz India</h1>
+  <nav><a th:href="@{/}">Screener</a><a th:href="@{/heatmap}">Heatmap</a></nav>
+  <form th:action="@{/refresh}" method="post"><button type="submit">Refresh Yahoo delayed quotes</button></form>
+</header>
+<main>
+  <p class="disclaimer">Tiles coloured by % change vs previous close. Delayed Yahoo data;
+     demo tiles are offline placeholders, not real prices. Not investment advice.</p>
+  <div class="heatmap">
+    <a class="tile" th:each="r : ${rows}" th:classappend="${r.heatClass()}"
+       th:href="@{/stock/{s}(s=${r.symbol})}">
+      <div class="sym" th:text="${r.symbol}"></div>
+      <div class="pct" th:text="${r.changePercent != null ? #numbers.formatDecimal(r.changePercent,1,2) + '%' : '-'}"></div>
+      <div class="meta" th:text="${r.sector} + ' · ' + ${r.exchange} + (${r.demo()} ? ' · demo' : '')"></div>
+      <div class="meta" th:text="${r.price != null ? '₹' + #numbers.formatDecimal(r.price,1,2) : ''}"></div>
+    </a>
+  </div>
+</main>
+</body>
+</html>
