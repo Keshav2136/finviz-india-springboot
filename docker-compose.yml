@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: finviz_india
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: change-me
+    ports:
+      - "15439:5432"
+    volumes:
+      - finviz-india-data:/var/lib/postgresql/data
+volumes:
+  finviz-india-data:
